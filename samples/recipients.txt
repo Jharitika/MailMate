@@ -1,4 +1,5 @@
-Ravi Sharma, ravi@example.com
-Priya Das, priya@example.com
-Amit Kumar, amit@example.com
-Neha Singh, neha@example.com
+Ravi Kumar, ravi.kumar@example.com
+Priya Sharma, priya.sharma@example.com
+, noname@example.com
+Invalid Entry, not-an-email
+Ravi Kumar, ravi.kumar@example.com

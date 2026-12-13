@@ -1,34 +1,33 @@
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-import os
-from dotenv import load_dotenv
+# Resolve MailMate/.env (two levels up from backend/app/config.py)
+ROOT_ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
-# Load environment variables from the project root
-PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..")
-)
+class Settings(BaseSettings):
+    GROQ_API_KEY: str
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
 
-load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
+    ZOHO_EMAIL: str
+    ZOHO_APP_PASSWORD: str
+    ZOHO_SMTP_HOST: str = "smtp.zoho.in"
+    ZOHO_SMTP_PORT: int = 465
+    ZOHO_IMAP_HOST: str = "imap.zoho.in"
+    ZOHO_IMAP_PORT: int = 993
 
+    DB_HOST: str = "localhost"
+    DB_PORT: int = 3306
+    DB_USER: str = "root"
+    DB_PASSWORD: str = ""
+    DB_NAME: str = "mailmate_db"
 
-class Settings:
+    TIMEZONE: str = "Asia/Kolkata"
+    MAX_ATTACHMENT_MB: int = 10
 
-    # Zoho configuration
-    ZOHO_EMAIL = os.getenv("ZOHO_EMAIL")
-    ZOHO_APP_PASSWORD = os.getenv("ZOHO_APP_PASSWORD")
-    ZOHO_SMTP_HOST = os.getenv("ZOHO_SMTP_HOST")
-    ZOHO_SMTP_PORT = int(os.getenv("ZOHO_SMTP_PORT", 465))
-    ZOHO_IMAP_HOST = os.getenv("ZOHO_IMAP_HOST")
-    ZOHO_IMAP_PORT = int(os.getenv("ZOHO_IMAP_PORT", 993))
-
-    # Groq configuration
-    GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-
-    # MySQL configuration
-    DB_HOST = os.getenv("DB_HOST")
-    DB_PORT = int(os.getenv("DB_PORT", 3306))
-    DB_USER = os.getenv("DB_USER")
-    DB_PASSWORD = os.getenv("DB_PASSWORD")
-    DB_NAME = os.getenv("DB_NAME")
-
+    model_config = SettingsConfigDict(
+        env_file=str(ROOT_ENV_PATH),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
 settings = Settings()

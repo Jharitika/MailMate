@@ -1,26 +1,32 @@
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.scheduler.email_scheduler import start_scheduler, scheduler
+from app.routers import chat, emails, drafts, scheduled, bulk
 
-# Create FastAPI application
-app = FastAPI(
-    title="MailMate API",
-    description="AI-powered Zoho Email Assistant",
-    version="1.0.0"
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    start_scheduler()
+    yield
+    if scheduler.running:
+        scheduler.shutdown()
+
+app = FastAPI(title="MailMate AI Email Assistant", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
+app.include_router(chat.router)
+app.include_router(emails.router)
+app.include_router(drafts.router)
+app.include_router(scheduled.router)
+app.include_router(bulk.router)
 
-# Root API
-@app.get("/")
-def home():
-    return {
-        "message": "Welcome to MailMate API",
-        "status": "Running"
-    }
-
-
-# Health check API
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy"
-    }
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "service": "MailMate"}
