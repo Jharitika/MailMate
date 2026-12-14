@@ -86,10 +86,39 @@ def create_draft(to_emails: str, subject: str, body: str, cc: str = "", bcc: str
 
 def send_existing_draft(uid: str) -> Dict[str, Any]:
     draft = read_email_by_uid(uid, folder="Drafts")
-    res = send_email_now(to_emails=draft["to"], subject=draft["subject"], body=draft["body"])
-    if res["success"]:
-        delete_message_imap(uid, folder="Drafts")
-    return res
+
+    res = send_email_now(
+        to_emails=draft["to"],
+        subject=draft["subject"],
+        body=draft["body"],
+    )
+
+    if not res["success"]:
+        return res
+
+    deleted, delete_message = delete_message_imap(
+        uid,
+        folder="Drafts",
+    )
+
+    if deleted:
+        return {
+            **res,
+            "draft_deleted": True,
+            "message": (
+                "Email sent successfully and the original draft "
+                "was deleted from Zoho Drafts."
+            ),
+        }
+
+    return {
+        **res,
+        "draft_deleted": False,
+        "message": (
+            "Email was sent successfully, but the original draft "
+            f"could not be deleted: {delete_message}"
+        ),
+    }
 
 def reply_email(uid: str, reply_body: str, folder: str = "INBOX") -> Dict[str, Any]:
     original = read_email_by_uid(uid, folder=folder)

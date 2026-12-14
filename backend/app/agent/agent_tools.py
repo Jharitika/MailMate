@@ -2,6 +2,11 @@ import json
 from typing import Optional
 from agents import function_tool
 from app.database import db_cursor
+from threading import Thread
+from app.services.bulk_service import (
+    create_bulk_job,
+    execute_bulk_job,
+)
 from app.services.email_service import (
     send_email_now,
     list_inbox,
@@ -13,7 +18,8 @@ from app.services.email_service import (
 from app.services.zoho_imap import read_email_by_uid
 from app.scheduler.email_scheduler import schedule_single_email
 
-@function_tool
+# @function_tool
+@function_tool(strict_mode=False)
 def tool_send_email(to_emails: str, subject: str, body: str, cc: str = "", bcc: str = "") -> str:
     """Send an email immediately via Zoho Mail. Supports comma-separated recipients, CC, and BCC."""
     res = send_email_now(to_emails=to_emails, subject=subject, body=body, cc=cc, bcc=bcc)
@@ -99,7 +105,109 @@ def tool_list_or_cancel_scheduled(action: str = "list", scheduled_id: Optional[i
         rows = cur.fetchall()
         for r in rows:
             r["scheduled_time"] = str(r["scheduled_time"])
-        return json.dumps({"type": "scheduled_list", "items": rows})
+        return json.dumps({"type": "scheduled_list", "items": rows})  
+
+
+@function_tool(strict_mode=False)
+def tool_send_bulk_email(
+    upload_id: str,
+    subject_template: str,
+    body_template: str,
+) -> str:
+    """
+    Start a personalised bulk email campaign using a previously
+    uploaded and validated recipient file.
+
+    Requires the upload ID returned by the chat file-upload endpoint.
+    Supports placeholders such as {name}, {company}, and other
+    recipient-specific columns.
+    """
+
+    try:
+        # 1. Retrieve the uploaded recipient list.
+        with db_cursor() as cur:
+            cur.execute(
+                """
+                SELECT *
+                FROM chat_bulk_uploads
+                WHERE id = %s
+                """,
+                (upload_id,),
+            )
+            upload = cur.fetchone()
+
+        if not upload:
+            return "Error: The uploaded recipient file was not found."
+
+        # 2. Prevent the same uploaded file from being used twice.
+        if upload["status"] != "Uploaded":
+            return (
+                "Error: This uploaded recipient file has already "
+                "been used or is no longer available."
+            )
+
+        valid_records = json.loads(upload["valid_records_json"])
+
+        if not valid_records:
+            return "Error: No valid recipients are available."
+
+        if not subject_template.strip():
+            return "Error: The email subject cannot be empty."
+
+        if not body_template.strip():
+            return "Error: The email body cannot be empty."
+
+        # 3. Create the campaign using the existing bulk service.
+        job_id = create_bulk_job(
+            file_name=upload["file_name"],
+            subject_template=subject_template,
+            body_template=body_template,
+            valid_records=valid_records,
+        )
+
+        # 4. Mark this upload as used.
+        with db_cursor() as cur:
+            cur.execute(
+                """
+                UPDATE chat_bulk_uploads
+                SET status = 'Used'
+                WHERE id = %s
+                """,
+                (upload_id,),
+            )
+
+        # 5. Start email delivery in the background.
+        worker = Thread(
+            target=execute_bulk_job,
+            args=(job_id,),
+            daemon=True,
+        )
+        worker.start()
+
+        # return (
+        #     f"Bulk email campaign #{job_id} has been started successfully. "
+        #     f"Recipients: {len(valid_records)}. "
+        #     "Individual delivery results are being recorded."
+        # )
+        return json.dumps({
+            "type": "bulk_campaign",
+            "success": True,
+            "job_id": job_id,
+            "total_recipients": len(valid_records),
+            "status": "Running",
+            "message": (
+                f"Bulk email campaign #{job_id} has been started successfully. "
+                f"Recipients: {len(valid_records)}."
+            )
+        })
+
+    except Exception as e:
+        # return f"Bulk email campaign could not be started: {str(e)}"
+        return json.dumps({
+            "type": "bulk_campaign",
+            "success": False,
+            "message": f"Bulk email campaign could not be started: {str(e)}"
+        })
 
 
 ALL_AGENT_TOOLS = [
@@ -112,4 +220,5 @@ ALL_AGENT_TOOLS = [
     tool_list_or_send_drafts,
     tool_schedule_email,
     tool_list_or_cancel_scheduled,
+    tool_send_bulk_email,
 ]

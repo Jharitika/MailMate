@@ -54,3 +54,16 @@ CREATE TABLE IF NOT EXISTS sent_mail_log (
     error_message TEXT NULL,
     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 5. Chat Bulk Uploads
+CREATE TABLE IF NOT EXISTS chat_bulk_uploads (
+    id VARCHAR(36) PRIMARY KEY,
+    file_name VARCHAR(255) NOT NULL,
+    valid_records_json LONGTEXT NOT NULL,
+    issues_json LONGTEXT NULL,
+    total_rows INT DEFAULT 0,
+    valid_count INT DEFAULT 0,
+    invalid_count INT DEFAULT 0,
+    status ENUM('Uploaded', 'Used') DEFAULT 'Uploaded',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
