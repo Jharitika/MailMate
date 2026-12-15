@@ -73,11 +73,11 @@ export default function Scheduled({ onCountsChange }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-y-auto space-y-5">
+    <div className="mail-workspace flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 mail-page">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Scheduled Queue</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-lg sm:text-xl font-bold text-[#181725] dark:text-white">Scheduled Queue</h1>
+          <p className="text-xs text-[#75718a] dark:text-[#9893b0] mt-0.5">
             Persistent MySQL + APScheduler worker (Asia/Kolkata IST)
           </p>
         </div>
@@ -97,8 +97,8 @@ export default function Scheduled({ onCountsChange }) {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500">Pending Dispatch</p>
-            <p className="text-xl font-bold text-slate-900">{pendingCount}</p>
+            <p className="text-xs font-medium text-[#75718a] dark:text-[#9893b0]">Pending Dispatch</p>
+            <p className="text-xl font-bold text-[#181725] dark:text-white">{pendingCount}</p>
           </div>
         </div>
         <div className="saas-card rounded-2xl p-4 flex items-center gap-3">
@@ -106,16 +106,16 @@ export default function Scheduled({ onCountsChange }) {
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500">Completed</p>
-            <p className="text-xl font-bold text-slate-900">{sentCount}</p>
+            <p className="text-xs font-medium text-[#75718a] dark:text-[#9893b0]">Completed</p>
+            <p className="text-xl font-bold text-[#181725] dark:text-white">{sentCount}</p>
           </div>
         </div>
       </div>
 
       {/* Table Card */}
-      <div className="saas-card rounded-2xl overflow-hidden">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+      <div className="mail-table-shell rounded-2xl overflow-x-auto bg-white dark:bg-[#191824]">
+        <table className="w-full min-w-[760px] text-left text-xs">
+          <thead className="bg-[#faf9fd] dark:bg-[#171623] border-b border-[#e8e5f2] dark:border-[#2d2a42] text-[#75718a] dark:text-[#9893b0] font-semibold uppercase tracking-wider">
             <tr>
               <th className="p-4">Recipients</th>
               <th className="p-4">Subject</th>
@@ -133,9 +133,9 @@ export default function Scheduled({ onCountsChange }) {
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/70 transition">
-                  <td className="p-4 font-semibold text-slate-800">{item.recipients}</td>
-                  <td className="p-4 text-slate-700">
+                <tr key={item.id} className="hover:bg-[#faf9fd] dark:hover:bg-[#201e2e] transition text-[#4c495e] dark:text-[#d4d0e6]">
+                  <td className="p-4 font-semibold text-[#181725] dark:text-white">{item.recipients}</td>
+                  <td className="p-4">
                     {editingId === item.id ? (
                       <input
                         value={editSubject}

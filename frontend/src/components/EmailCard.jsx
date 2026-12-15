@@ -27,9 +27,9 @@ export default function EmailCard({
   return (
     <div
       onClick={() => onOpen && onOpen(email)}
-      className={`group relative mx-2.5 my-1 px-3.5 py-3 rounded-2xl cursor-pointer flex items-start justify-between gap-3 transition-all ${
+      className={`email-card group relative px-3.5 py-3 cursor-pointer flex items-start justify-between gap-3 transition-all ${
         selected
-          ? "bg-white dark:bg-[#211f30] shadow-sm border border-[#e6e2f5] dark:border-[#34304a]"
+          ? "email-card-selected"
           : "hover:bg-white/80 dark:hover:bg-[#1a1826] border border-transparent"
       }`}
     >

@@ -55,11 +55,11 @@ export default function Drafts({ onCountsChange }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-y-auto space-y-5">
+    <div className="mail-workspace flex-1 p-4 sm:p-6 overflow-y-auto space-y-5 mail-page">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Zoho Drafts</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-lg sm:text-xl font-bold text-[#181725] dark:text-white">Zoho Drafts</h1>
+          <p className="text-xs text-[#75718a] dark:text-[#9893b0] mt-0.5">
             Synced directly with your Zoho Mail Drafts folder
           </p>
         </div>
@@ -97,16 +97,16 @@ export default function Drafts({ onCountsChange }) {
         </div>
 
         {selectedDraft && (
-          <div className="lg:col-span-7 saas-card rounded-2xl p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+          <div className="lg:col-span-7 saas-card rounded-3xl p-6 space-y-4">
+            <div className="flex items-start justify-between border-b border-[#efedf6] dark:border-[#2d2a42] pb-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">
                   Draft Preview
                 </span>
-                <h2 className="font-bold text-base text-slate-900 pt-1">
+                <h2 className="font-bold text-base text-[#181725] dark:text-white pt-1">
                   {selectedDraft.subject}
                 </h2>
-                <p className="text-xs text-slate-500">To: {selectedDraft.to}</p>
+                <p className="text-xs text-[#75718a] dark:text-[#9893b0]">To: {selectedDraft.to}</p>
               </div>
               <button
                 onClick={() => setSelectedDraft(null)}
@@ -116,7 +116,7 @@ export default function Drafts({ onCountsChange }) {
               </button>
             </div>
 
-            <div className="text-[13px] text-slate-700 whitespace-pre-wrap leading-relaxed bg-slate-50/80 p-4 rounded-xl border border-slate-100">
+            <div className="text-[13px] text-[#3f3c52] dark:text-[#d4d0e6] whitespace-pre-wrap leading-relaxed bg-[#f8f7fc] dark:bg-[#171623] p-4 rounded-2xl border border-[#efedf6] dark:border-[#2d2a42]">
               {selectedDraft.body}
             </div>
 

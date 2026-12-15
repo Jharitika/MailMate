@@ -9,8 +9,8 @@ import {
   MailOpen,
   Plus,
   Clock,
-  Sparkles,
-  FileEdit,
+  TextSearch,
+  Reply,
 } from "lucide-react";
 import { api } from "../services/api";
 import EmailCard from "../components/EmailCard";
@@ -136,7 +136,7 @@ export default function Inbox({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden bg-white dark:bg-[#13121b]">
+    <div className="mail-inbox mail-workspace flex-1 flex flex-col h-full min-h-0 overflow-hidden">
       {/* Inline Status Notification */}
       {statusBanner && (
         <div
@@ -164,10 +164,10 @@ export default function Inbox({
               selected
                 ? "hidden md:flex md:w-[350px] lg:w-[390px]"
                 : "w-full md:w-[370px] lg:w-[410px]"
-            } flex-col min-h-0 h-full bg-[#faf9fe] dark:bg-[#111018] border-r border-[#eae7f5] dark:border-[#232132] shrink-0`}
+            } mail-thread-pane flex-col min-h-0 h-full shrink-0`}
           >
             {/* Fixed Top Header & Filters */}
-            <div className="p-4 pb-3 space-y-3 shrink-0 border-b border-[#eae7f5]/70 dark:border-[#232132]/70">
+            <div className="thread-filter-header p-4 pb-3 space-y-3 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-bold text-[#181725] dark:text-white tracking-tight">
@@ -197,7 +197,7 @@ export default function Inbox({
                   onChange={(e) => setKeyword(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && loadInbox()}
                   placeholder="Filter threads..."
-                  className="w-full h-9 pl-9 pr-3 rounded-full bg-white dark:bg-[#1a1826] border border-[#e6e3f2] dark:border-[#2c293d] text-xs text-[#181725] dark:text-white placeholder:text-[#9692ab] focus:outline-none focus:border-[#5b46f6]"
+                  className="thread-search w-full h-9 pl-9 pr-3 text-xs focus:outline-none"
                 />
               </div>
 
@@ -296,7 +296,7 @@ export default function Inbox({
                       }
                       className="h-7 px-2.5 rounded-full bg-[#f3f1fa] dark:bg-[#221f33] hover:bg-[#5b46f6] text-[#5b46f6] dark:text-[#b3a6ff] hover:text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <TextSearch className="w-3 h-3" />
                       <span>Summarize</span>
                     </button>
 
@@ -308,8 +308,8 @@ export default function Inbox({
                       }
                       className="h-7 px-2.5 rounded-full bg-[#f3f1fa] dark:bg-[#221f33] hover:bg-[#5b46f6] text-[#5b46f6] dark:text-[#b3a6ff] hover:text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
-                      <FileEdit className="w-3 h-3" />
-                      <span>AI Draft Reply</span>
+                      <Reply className="w-3 h-3" />
+                      <span>Draft Reply</span>
                     </button>
 
                     <button

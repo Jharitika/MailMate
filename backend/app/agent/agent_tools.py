@@ -15,8 +15,14 @@ from app.services.email_service import (
     send_existing_draft,
     reply_email,
 )
-from app.services.zoho_imap import read_email_by_uid
-from app.scheduler.email_scheduler import schedule_single_email
+from app.services.zoho_imap import (
+    read_email_by_uid,
+    delete_message_imap,
+)
+from app.scheduler.email_scheduler import (
+    schedule_single_email,
+    send_scheduled_email_now,
+)
 
 # @function_tool
 @function_tool(strict_mode=False)
@@ -86,6 +92,34 @@ def tool_list_or_send_drafts(action: str = "list", draft_uid: Optional[str] = No
     drafts = list_drafts()
     return json.dumps({"type": "draft_list", "drafts": drafts})
 
+@function_tool(strict_mode=False)
+def tool_delete_draft(draft_uid: str) -> str:
+    """
+    Delete a specific email draft from the Zoho Mail Drafts folder.
+
+    Use the UID obtained from the draft listing.
+    Only delete a draft when the user explicitly requests its deletion.
+    Never guess or invent a draft UID.
+    """
+    try:
+        success, message = delete_message_imap(
+            draft_uid,
+            folder="Drafts",
+        )
+
+        return json.dumps({
+            "success": success,
+            "draft_uid": draft_uid,
+            "message": message,
+        })
+
+    except Exception as e:
+        return json.dumps({
+            "success": False,
+            "draft_uid": draft_uid,
+            "message": f"Could not delete draft: {str(e)}",
+        })    
+
 # @function_tool
 @function_tool(strict_mode=False)
 def tool_schedule_email(to_emails: str, subject: str, body: str, scheduled_time_iso: str, cc: str = "", bcc: str = "") -> str:
@@ -106,6 +140,18 @@ def tool_list_or_cancel_scheduled(action: str = "list", scheduled_id: Optional[i
         for r in rows:
             r["scheduled_time"] = str(r["scheduled_time"])
         return json.dumps({"type": "scheduled_list", "items": rows})  
+
+
+@function_tool(strict_mode=False)
+def tool_send_scheduled_email_now(scheduled_id: int) -> str:
+    """
+    Immediately send an existing pending scheduled email by its database ID.
+    Retrieve all saved email details from the database.
+    Do not ask the user to provide the recipient, subject, or body again.
+    """
+    result = send_scheduled_email_now(scheduled_id)
+    return json.dumps(result)
+
 
 
 @function_tool(strict_mode=False)
@@ -218,7 +264,9 @@ ALL_AGENT_TOOLS = [
     tool_reply_to_email,
     tool_create_draft,
     tool_list_or_send_drafts,
+    tool_delete_draft,
     tool_schedule_email,
     tool_list_or_cancel_scheduled,
+    tool_send_scheduled_email_now,
     tool_send_bulk_email,
 ]

@@ -94,11 +94,11 @@ export default function BulkMail() {
       : 0;
 
   return (
-    <div className="flex-1 p-6 overflow-y-auto">
+    <div className="mail-workspace flex-1 p-4 sm:p-6 overflow-y-auto mail-page">
       <div className="max-w-4xl mx-auto space-y-5">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Bulk Campaign Studio</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-lg sm:text-xl font-bold text-[#181725] dark:text-white">Bulk Campaign Studio</h1>
+          <p className="text-xs text-[#75718a] dark:text-[#9893b0] mt-0.5">
             Send individual personalised emails from .xlsx or .txt lists with automatic rate pacing
           </p>
         </div>
@@ -109,10 +109,10 @@ export default function BulkMail() {
             <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
               1
             </span>
-            <h2 className="text-sm font-bold text-slate-900">Upload & Validate Recipients</h2>
+            <h2 className="text-sm font-bold text-[#181725] dark:text-white">Upload & Validate Recipients</h2>
           </div>
 
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-2xl p-6 cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition">
+          <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#ddd9eb] dark:border-[#34304a] rounded-2xl p-6 cursor-pointer hover:border-[#5b46f6] hover:bg-[#f7f5ff] dark:hover:bg-[#201e31] transition">
             <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
               <UploadCloud className="w-5 h-5" />
             </div>
@@ -127,7 +127,7 @@ export default function BulkMail() {
 
           {validation && (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 bg-[#f8f7fc] dark:bg-[#171623] rounded-xl border border-[#e8e5f2] dark:border-[#2d2a42]">
                 <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
@@ -166,44 +166,44 @@ export default function BulkMail() {
             <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
               2
             </span>
-            <h2 className="text-sm font-bold text-slate-900">Compose Template & Live Preview</h2>
+            <h2 className="text-sm font-bold text-[#181725] dark:text-white">Compose Template & Live Preview</h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-[#75718a] dark:text-[#9893b0] uppercase mb-1">
                   Subject Template
                 </label>
                 <input
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-indigo-500"
+                  className="w-full text-xs sm:text-sm border border-[#e3e0ef] dark:border-[#34304a] bg-white dark:bg-[#171623] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#5b46f6]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-[#75718a] dark:text-[#9893b0] uppercase mb-1">
                   Body Template
                 </label>
                 <textarea
                   rows={6}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl p-3.5 focus:outline-none focus:border-indigo-500 resize-none"
+                  className="w-full text-xs sm:text-sm border border-[#e3e0ef] dark:border-[#34304a] bg-white dark:bg-[#171623] rounded-xl p-3.5 focus:outline-none focus:border-[#5b46f6] resize-none"
                 />
               </div>
             </div>
 
             {/* Live Rendered Preview Card */}
-            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div className="bg-[#f8f7fc] dark:bg-[#171623] border border-[#e8e5f2] dark:border-[#2d2a42] rounded-2xl p-4 flex flex-col justify-between space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 uppercase">
                   <Eye className="w-3.5 h-3.5" />
                   <span>Live Preview ({sampleRow.email})</span>
                 </div>
-                <div className="text-xs font-bold text-slate-900 border-b border-slate-200 pb-2">
+                <div className="text-xs font-bold text-[#181725] dark:text-white border-b border-[#e8e5f2] dark:border-[#2d2a42] pb-2">
                   {renderPreview(subject)}
                 </div>
                 <pre className="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">

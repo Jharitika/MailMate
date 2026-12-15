@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
-  UploadCloud,
   Clock,
-  CheckCircle2,
-  Sparkles,
-  ArrowUpRight,
+  Bot,
   PanelRightClose,
   Search,
   Inbox as InboxIcon,
@@ -30,7 +27,6 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(true);
   const [counts, setCounts] = useState({ unread: 0, drafts: 0, scheduled: 0 });
-  const [recentScheduled, setRecentScheduled] = useState([]);
   const [messages, setMessages] = useState([]);
 
   // Inline Command Palette State (Ctrl+K / Cmd+K)
@@ -70,7 +66,6 @@ export default function App() {
         drafts: (draftsRes.drafts || []).length,
         scheduled: schedList.filter((s) => s.status === "Pending").length,
       });
-      setRecentScheduled(schedList.slice(0, 3));
     } catch {
       // Silent background sync when backend/Zoho is offline
     }
@@ -131,23 +126,23 @@ export default function App() {
     },
     {
       id: "bulk",
-      label: "Bulk Mail Campaigns",
+      label: "Bulk Mail",
       hint: "G B",
       icon: Users,
       action: () => setActivePage("bulk"),
     },
     {
       id: "studio",
-      label: "Open AI Agent Studio",
+      label: "Open Agent Chat",
       hint: "G A",
-      icon: Sparkles,
+      icon: Bot,
       action: () => setActivePage("chat"),
     },
     {
       id: "ai-triage",
       label: "Summarize last 5 unread emails",
       hint: "AI",
-      icon: Sparkles,
+      icon: Bot,
       action: () =>
         triggerCopilotPrompt("Show my last 5 unread mails and summarise them"),
     },
@@ -218,7 +213,7 @@ export default function App() {
   }, [commandOpen, filteredCommands, commandIndex]);
 
   return (
-    <div className="flex h-screen bg-[#f6f5fb] dark:bg-[#0e0d14] text-[#181725] dark:text-[#f3f2f8] overflow-hidden transition-colors duration-200">
+    <div className="mailmate-app flex h-screen overflow-hidden transition-colors duration-200">
       {/* Inline Ctrl+K Command Palette Modal */}
       {commandOpen && (
         <div
@@ -317,7 +312,7 @@ export default function App() {
       />
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white dark:bg-[#13121b]">
+      <div className="mailmate-main flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
         <Navbar
           activePage={activePage}
           onOpenCommandPalette={() => setCommandOpen(true)}
@@ -353,12 +348,14 @@ export default function App() {
 
           {/* Right AI Copilot Drawer */}
           {copilotOpen && activePage !== "chat" && (
-            <aside className="w-80 xl:w-[340px] bg-[#faf9fe] dark:bg-[#111018] border-l border-[#eae7f5] dark:border-[#232132] flex flex-col min-h-0 overflow-hidden shrink-0">
-              <div className="h-12 px-4 border-b border-[#eae7f5] dark:border-[#232132] flex items-center justify-between shrink-0">
+            <aside className="mail-copilot-drawer hidden lg:flex w-[320px] xl:w-[360px] 2xl:w-[380px] flex-col min-h-0 overflow-hidden shrink-0">
+              <div className="h-14 px-4 border-b flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#5b46f6]" />
-                  <span className="text-xs font-bold text-[#181725] dark:text-white">
-                    MailMate Copilot
+                  <span className="w-8 h-8 rounded-full bg-[#e8f0fe] dark:bg-[#26364c] text-[#185abc] dark:text-[#aecbfa] flex items-center justify-center">
+                    <Bot className="w-4 h-4" />
+                  </span>
+                  <span className="text-[13px] font-semibold">
+                    Agent Chat
                   </span>
                 </div>
                 <button
@@ -380,73 +377,6 @@ export default function App() {
                 />
               </div>
 
-              <div className="p-3.5 border-t border-[#eae7f5] dark:border-[#232132] bg-white dark:bg-[#15141f] space-y-2.5 shrink-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#7c7891] dark:text-[#9893b0]">
-                    Scheduled Queue
-                  </span>
-                  <button
-                    onClick={() => setActivePage("bulk")}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5b46f6] dark:text-[#9c8eff] hover:underline cursor-pointer"
-                  >
-                    <UploadCloud className="w-3 h-3" />
-                    Bulk CSV/XLSX
-                    <ArrowUpRight className="w-3 h-3" />
-                  </button>
-                </div>
-
-                {recentScheduled.length === 0 ? (
-                  <div className="px-3 py-2 rounded-xl bg-[#f6f5fb] dark:bg-[#1c1a29] border border-[#eae7f5] dark:border-[#282538] text-[11px] text-[#75718a] dark:text-[#9893b0] flex items-center justify-between">
-                    <span>No upcoming scheduled mails</span>
-                    <button
-                      onClick={() => setActivePage("scheduled")}
-                      className="text-[#5b46f6] dark:text-[#a598ff] font-semibold hover:underline cursor-pointer"
-                    >
-                      Manage
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {recentScheduled.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => setActivePage("scheduled")}
-                        className="px-3 py-2 rounded-xl border border-[#eae7f5] dark:border-[#282538] bg-[#f8f7fc] dark:bg-[#191826] hover:border-[#5b46f6]/50 cursor-pointer transition"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#181725] dark:text-white truncate">
-                            {item.recipients}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ebe8fa] dark:bg-[#282442] text-[#5b46f6] dark:text-[#b2a6ff] shrink-0">
-                            {item.status}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#75718a] dark:text-[#9893b0] mt-0.5">
-                          <span className="truncate max-w-[165px]">{item.subject}</span>
-                          <span className="inline-flex items-center gap-1 text-[10px] shrink-0">
-                            <Clock className="w-2.5 h-2.5" />
-                            {String(item.scheduled_time).slice(11, 16) || "IST"}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-1 text-[11px] text-[#75718a] dark:text-[#9893b0]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                    APScheduler (IST)
-                  </span>
-                  <button
-                    onClick={() => setActivePage("chat")}
-                    className="inline-flex items-center gap-1 font-medium text-[#5b46f6] dark:text-[#9c8eff] hover:underline cursor-pointer"
-                  >
-                    <Sparkles className="w-3 h-3" />
-                    Full Studio
-                  </button>
-                </div>
-              </div>
             </aside>
           )}
         </div>

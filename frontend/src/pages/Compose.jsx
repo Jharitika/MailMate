@@ -95,12 +95,12 @@ export default function Compose({ onSuccess }) {
   };
 
   return (
-    <div className="flex-1 p-6 overflow-y-auto">
+    <div className="mail-workspace flex-1 p-4 sm:p-6 overflow-y-auto mail-page">
       <div className="max-w-3xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold text-slate-900">New Message</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg sm:text-xl font-bold text-[#181725] dark:text-white">New Message</h1>
+            <p className="text-xs text-[#75718a] dark:text-[#9893b0] mt-0.5">
               Send immediately, save to Zoho Drafts, or schedule delivery in IST
             </p>
           </div>
@@ -127,39 +127,39 @@ export default function Compose({ onSuccess }) {
           </div>
         )}
 
-        <div className="saas-card rounded-2xl overflow-hidden divide-y divide-slate-100">
+        <div className="saas-card rounded-3xl overflow-hidden divide-y divide-[#efedf6] dark:divide-[#2d2a42]">
           {/* Recipients Row */}
           <div className="px-5 py-3 flex items-center gap-3">
-            <span className="text-xs font-semibold text-slate-400 w-14">To</span>
+            <span className="text-xs font-semibold text-[#75718a] dark:text-[#9893b0] w-14">To</span>
             <input
               type="text"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               placeholder="priya@company.com, team@company.com"
-              className="flex-1 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+              className="flex-1 text-sm text-[#181725] dark:text-white placeholder:text-[#9692ab] bg-transparent focus:outline-none"
             />
           </div>
 
           {showCcBcc && (
             <>
               <div className="px-5 py-3 flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-400 w-14">CC</span>
+                <span className="text-xs font-semibold text-[#75718a] dark:text-[#9893b0] w-14">CC</span>
                 <input
                   type="text"
                   value={cc}
                   onChange={(e) => setCc(e.target.value)}
                   placeholder="cc@company.com"
-                  className="flex-1 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                  className="flex-1 text-sm text-[#181725] dark:text-white placeholder:text-[#9692ab] bg-transparent focus:outline-none"
                 />
               </div>
               <div className="px-5 py-3 flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-400 w-14">BCC</span>
+                <span className="text-xs font-semibold text-[#75718a] dark:text-[#9893b0] w-14">BCC</span>
                 <input
                   type="text"
                   value={bcc}
                   onChange={(e) => setBcc(e.target.value)}
                   placeholder="bcc@company.com"
-                  className="flex-1 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                  className="flex-1 text-sm text-[#181725] dark:text-white placeholder:text-[#9692ab] bg-transparent focus:outline-none"
                 />
               </div>
             </>
@@ -167,13 +167,13 @@ export default function Compose({ onSuccess }) {
 
           {/* Subject Row */}
           <div className="px-5 py-3 flex items-center gap-3">
-            <span className="text-xs font-semibold text-slate-400 w-14">Subject</span>
+            <span className="text-xs font-semibold text-[#75718a] dark:text-[#9893b0] w-14">Subject</span>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Write a clear subject line..."
-              className="flex-1 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none"
+              className="flex-1 text-sm font-medium text-[#181725] dark:text-white placeholder:text-[#9692ab] bg-transparent focus:outline-none"
             />
           </div>
 
@@ -184,7 +184,7 @@ export default function Compose({ onSuccess }) {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write your email body here, or ask the AI Copilot on the right to draft it for you..."
-              className="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none leading-relaxed resize-none"
+              className="w-full text-sm text-[#181725] dark:text-white placeholder:text-[#9692ab] bg-transparent focus:outline-none leading-relaxed resize-none"
             />
 
             {/* Attachment Pills */}
@@ -215,7 +215,7 @@ export default function Compose({ onSuccess }) {
           </div>
 
           {/* Bottom Toolbar */}
-          <div className="px-5 py-3.5 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-3.5 bg-[#faf9fd] dark:bg-[#171623] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <input
                 type="datetime-local"

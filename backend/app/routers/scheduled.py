@@ -2,7 +2,12 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from app.database import db_cursor
-from app.scheduler.email_scheduler import schedule_single_email
+from datetime import datetime
+from app.scheduler.email_scheduler import (
+    schedule_single_email,
+    IST,
+    now_ist_naive,
+)
 
 router = APIRouter(prefix="/api/scheduled", tags=["Scheduled"])
 
@@ -32,19 +37,79 @@ def create_scheduled(req: ScheduleRequest):
         raise HTTPException(status_code=400, detail=res["message"])
     return res
 
+
 @router.put("/{item_id}")
 def update_scheduled(item_id: int, req: EditScheduleRequest):
+    updates = []
+    values = []
+
+    if req.subject is not None:
+        updates.append("subject = %s")
+        values.append(req.subject)
+
+    if req.body is not None:
+        updates.append("body = %s")
+        values.append(req.body)
+
+    if req.scheduled_time is not None:
+        try:
+            dt = datetime.fromisoformat(
+                req.scheduled_time.replace("Z", "+00:00")
+            )
+
+            # Convert timezone-aware datetime to IST.
+            # Treat timezone-naive datetime as IST.
+            if dt.tzinfo is not None:
+                dt = dt.astimezone(IST).replace(tzinfo=None)
+
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid scheduled datetime format."
+            )
+
+        if dt <= now_ist_naive():
+            raise HTTPException(
+                status_code=400,
+                detail="Scheduled time must be in the future (Asia/Kolkata)."
+            )
+
+        updates.append("scheduled_time = %s")
+        values.append(dt)
+
+    if not updates:
+        raise HTTPException(
+            status_code=400,
+            detail="No fields provided for updating."
+        )
+
     with db_cursor() as cur:
-        cur.execute("SELECT * FROM scheduled_emails WHERE id = %s AND status = 'Pending'", (item_id,))
+        cur.execute(
+            "SELECT id FROM scheduled_emails WHERE id = %s AND status = 'Pending'",
+            (item_id,)
+        )
+
         if not cur.fetchone():
-            raise HTTPException(status_code=404, detail="Pending scheduled email not found.")
-        if req.subject is not None:
-            cur.execute("UPDATE scheduled_emails SET subject = %s WHERE id = %s", (req.subject, item_id))
-        if req.body is not None:
-            cur.execute("UPDATE scheduled_emails SET body = %s WHERE id = %s", (req.body, item_id))
-        if req.scheduled_time is not None:
-            cur.execute("UPDATE scheduled_emails SET scheduled_time = %s WHERE id = %s", (req.scheduled_time, item_id))
-    return {"success": True, "message": "Scheduled email updated."}
+            raise HTTPException(
+                status_code=404,
+                detail="Pending scheduled email not found."
+            )
+
+        values.append(item_id)
+
+        query = f"""
+            UPDATE scheduled_emails
+            SET {", ".join(updates)}
+            WHERE id = %s AND status = 'Pending'
+        """
+
+        cur.execute(query, tuple(values))
+
+    return {
+        "success": True,
+        "message": "Scheduled email updated successfully."
+    }
+
 
 @router.post("/{item_id}/cancel")
 def cancel_scheduled(item_id: int):

@@ -68,6 +68,8 @@ export const api = {
 
   // Drafts
   getDrafts: () => request("/drafts"),
+  openDraft: (uid) =>
+    request(`/drafts/${uid}`),
 
   saveDraft: (payload) =>
     request("/drafts", {
@@ -94,6 +96,13 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }),
+
+  updateScheduled: (id, payload) =>
+    request(`/scheduled/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),  
 
   cancelScheduled: (id) =>
     request(`/scheduled/${id}/cancel`, { method: "POST" }),
